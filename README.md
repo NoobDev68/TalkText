@@ -1,7 +1,7 @@
 # TalkText
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)
-![Version 1.3.0](https://img.shields.io/badge/version-1.3.1-blue)
+![Version 1.3.0](https://img.shields.io/badge/version-1.3.2-blue)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Portable](https://img.shields.io/badge/portable-no%20install-brightgreen)
 
@@ -72,7 +72,7 @@
 **Контрольная сумма** (SHA256):
 
 ```
-4dee691ae180304dfca1e64ee05d0c68985cc2a5d0711ec04e4f8ea3472ad993
+6607da8044f637d6602597e0e5f15a2705b9e578cb57de4576a667409925528c
 ```
 
 Проверка в PowerShell:

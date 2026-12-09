@@ -160,10 +160,8 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "dlg.delete.tip": ("Удалить движок с диска", "Delete the engine from disk"),
     "dlg.recommended": ("Рекомендовано", "Recommended"),
     "dlg.recommend.tip": (
-        "Отметить рекомендованный движок (Parakeet TDT v3 — один на русский и английский) "
-        "и снять галочки с остальных. Если свободного места мало — предложит лёгкие",
-        "Check the recommended engine (Parakeet TDT v3 covers both Russian and English) "
-        "and uncheck the rest. If free disk space is low it offers lighter engines",
+        "Отметить движок, рекомендованный для этого компьютера",
+        "Check the engine recommended for this PC",
     ),
     "dlg.recommend.nothing": (
         "мало свободного места на диске — галочки оставлены как были",

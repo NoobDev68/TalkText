@@ -13,6 +13,7 @@ from PySide6.QtGui import QColor, QIcon, QPalette  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from app import paths  # noqa: E402
+from app.settings import app_settings  # noqa: E402
 from app.ui import STYLES, MainWindow  # noqa: E402
 
 
@@ -40,7 +41,11 @@ def main() -> int:
     app.setStyleSheet(STYLES)
 
     window = MainWindow()
-    window.show()
+    if app_settings().value("start_hidden", False, type=bool):
+        # Запуск в трей: окно не показываем, но значок и горячая клавиша работают.
+        window.tray.set_window_visible(False)
+    else:
+        window.show()
     return app.exec()
 
 

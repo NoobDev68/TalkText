@@ -147,6 +147,11 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "dlg.hotkey": ("Горячая клавиша", "Hotkey"),
     "dlg.autostart": ("Автозапуск", "Autostart"),
     "dlg.autostart.check": ("Запускать при входе в Windows", "Run at Windows startup"),
+    "dlg.start_hidden.check": ("Запускать свёрнутым в трей", "Start minimized to tray"),
+    "dlg.start_hidden.tip": (
+        "При запуске окно не показывается — только значок в трее",
+        "The window stays hidden at startup — only the tray icon appears",
+    ),
     "btn.autoclear": ("Автоочистка", "Auto-clear"),
     "btn.autoclear.tip": (
         "Очищать историю перед каждой новой записью: остаётся только текст текущей диктовки",

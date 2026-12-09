@@ -166,6 +166,18 @@ class ModelsDialog(QDialog):
         autostart_row.addStretch(1)
         layout.addLayout(autostart_row)
 
+        start_hidden_row = QHBoxLayout()
+        start_hidden_row.addSpacing(autostart_title.sizeHint().width() + autostart_row.spacing())
+        self.start_hidden_check = QCheckBox(tr("dlg.start_hidden.check"))
+        self.start_hidden_check.setToolTip(tr("dlg.start_hidden.tip"))
+        self.start_hidden_check.setChecked(
+            app_settings().value("start_hidden", False, type=bool)
+        )
+        self.start_hidden_check.toggled.connect(self._on_start_hidden)
+        start_hidden_row.addWidget(self.start_hidden_check)
+        start_hidden_row.addStretch(1)
+        layout.addLayout(start_hidden_row)
+
         self._capturing = False
         self._ctrl_side = CTRL_NONE
 
@@ -348,6 +360,11 @@ class ModelsDialog(QDialog):
             self.autostart_check.blockSignals(True)
             self.autostart_check.setChecked(not enabled)
             self.autostart_check.blockSignals(False)
+
+    def _on_start_hidden(self, enabled: bool) -> None:
+        settings = app_settings()
+        settings.setValue("start_hidden", enabled)
+        settings.sync()
 
     def _finish_capture(self, spec: HotkeySpec | None) -> None:
         self._capturing = False

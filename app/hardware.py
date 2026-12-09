@@ -109,18 +109,19 @@ def detect() -> Hardware:
 def recommended_keys(hw: Hardware | None = None) -> set[str]:
     """Какие движки имеет смысл поставить на этой машине.
 
-    Parakeet TDT 0.6B v3 и Parakeet Ultra на нашем тесте Golos дают одинаковый
-    WER на русском (0.8% в тишине, 2.9-3.4% при шуме 20 дБ), но v3 вдвое
-    быстрее — 0.6 с против 1.1 с на фразу, поэтому рекомендуем именно его.
-    Английский у обоих на уровне Whisper turbo; на видеокарте от 4 ГБ turbo
-    быстрее (0.3 с), поэтому добавляем и его. Whisper-Podlodka-Turbo не
-    рекомендуем автоматически: он для тихой комнаты и требует видеокарту.
-    Если диск мал, вместо Parakeet предлагаем лёгкие движки.
+    Рекомендуем один движок на оба языка — Parakeet TDT 0.6B v3: русский 0.8%
+    WER в тишине и 2.9% при шуме 20 дБ (втрое точнее GigaAM), английский на
+    уровне Whisper turbo, работает на процессоре и занимает 640 МБ.
+
+    Whisper large-v3-turbo не советуем, хотя он и на 0.1 п.п. точнее по
+    английскому: это ещё 1.5 ГБ модели и 1.8 ГБ библиотек CUDA ради скорости
+    0.3 с вместо 0.6 с. Кому он нужен — включат галочкой сами.
+    Whisper-Podlodka-Turbo тоже не советуем: он для тихой комнаты и с
+    видеокартой. Если места на диске мало, предлагаем лёгкие GigaAM и Whisper base.
     """
     from . import models
 
     hw = hw or detect()
-    has_gpu = hw.has_gpu and hw.vram_gb >= 4
     budget = max(hw.free_gb - 1.0, 0.0)
     cuda_gb = models.MODELS["cuda"].size_mb / 1024
     cuda_ready = "cuda" in models.installed_keys()
@@ -140,15 +141,11 @@ def recommended_keys(hw: Hardware | None = None) -> set[str]:
             cuda_ready = True
         return True
 
-    picked: set[str] = set()
-    for key in ["parakeet_v3"] + (["whisper_turbo"] if has_gpu else []):
-        if fits(key):
-            picked.add(key)
+    if fits("parakeet_v3"):
+        return {"parakeet_v3"}
 
-    if "parakeet_v3" not in picked:
-        # Места на Parakeet не хватило — предлагаем лёгкий русский движок.
-        for key in ("gigaam", "whisper_base"):
-            if fits(key):
-                picked.add(key)
-                break
-    return picked
+    # Места на Parakeet не хватило — предлагаем лёгкие движки.
+    for key in ("gigaam", "whisper_base"):
+        if fits(key):
+            return {key}
+    return set()

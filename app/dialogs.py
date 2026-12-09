@@ -309,11 +309,7 @@ class ModelsDialog(QDialog):
         )
         if not titles:
             titles = tr("dlg.recommend.nothing")
-        # Честно предупреждаем, если английский будет считаться на процессоре.
-        note = ""
-        if "whisper_small" in keys and not hw.has_gpu:
-            note = "\n" + tr("dlg.recommend.slow")
-        self.hardware_label.setText(f"{hw.describe()}\n{titles}{note}")
+        self.hardware_label.setText(f"{hw.describe()}\n{titles}")
 
     def _update_status(self, spec: models.ModelSpec) -> None:
         label = self._status_labels[spec.key]

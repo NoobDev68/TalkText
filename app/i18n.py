@@ -64,8 +64,12 @@ _STRINGS: dict[str, tuple[str, str]] = {
         "Pick the engine for each phrase's language (recommended)",
     ),
     "engine.gigaam.tip": (
-        "Русский на процессоре: устойчив к шуму, всегда с пунктуацией",
-        "Russian on the CPU: noise-resistant, always punctuated",
+        "Русский на процессоре: самый быстрый (~0.5 с), устойчив к шуму; точнее — Parakeet Ultra",
+        "Russian on the CPU: the fastest (~0.5 s), noise-resistant; Parakeet Ultra is more accurate",
+    ),
+    "engine.parakeet_ultra.tip": (
+        "Русский и английский на процессоре: точнее GigaAM, ~1.3 с на фразу",
+        "Russian and English on the CPU: more accurate than GigaAM, ~1.3 s per phrase",
     ),
     "engine.whisper_ru.tip": (
         "Русский: лучший WER в тишине, но на шуме слабее GigaAM; нужна видеокарта",
@@ -89,6 +93,8 @@ _STRINGS: dict[str, tuple[str, str]] = {
     ),
     "engine.gigaam": ("GigaAM v3", "GigaAM v3"),
     "engine.gigaam.short": ("GigaAM", "GigaAM"),
+    "engine.parakeet_ultra": ("Parakeet Ultra", "Parakeet Ultra"),
+    "engine.parakeet_ultra.short": ("Parakeet", "Parakeet"),
     "engine.whisper_ru.short": ("Podlodka", "Podlodka"),
     "engine.whisper_turbo.short": ("turbo", "turbo"),
     "engine.whisper_small.short": ("small", "small"),
@@ -191,19 +197,36 @@ _STRINGS: dict[str, tuple[str, str]] = {
         "Could not change autostart: {error}",
     ),
     # движки
-    "model.gigaam.title": ("GigaAM v3 — русский, по умолчанию", "GigaAM v3 — Russian, default"),
+    "model.gigaam.title": ("GigaAM v3 — русский, самый быстрый", "GigaAM v3 — Russian, the fastest"),
     "model.gigaam.badge": ("Русский", "Russian"),
     "model.gigaam.b1": (
-        "Русский: WER 11.7% в тишине и 11.3% при шуме — не боится фона",
-        "Russian: 11.7% WER in silence, 11.3% in noise — handles background well",
+        "Русский: WER 2.3% в тишине и 3.9% при шуме 20 дБ на нашем тесте Golos",
+        "Russian: 2.3% WER in silence and 3.9% in 20 dB noise on our Golos test",
     ),
     "model.gigaam.b2": (
         "Всегда ставит пунктуацию и заглавные буквы; ~0.5 с на фразу",
         "Always adds punctuation and capitalization; ~0.5 s per phrase",
     ),
     "model.gigaam.b3": (
-        "216 МБ, работает на процессоре — видеокарта не нужна",
-        "216 MB, runs on the CPU — no GPU needed",
+        "216 МБ, работает на процессоре; точнее — Parakeet Ultra",
+        "216 MB, runs on the CPU; Parakeet Ultra is more accurate",
+    ),
+    "model.parakeet_ultra.title": (
+        "Parakeet Ultra — русский и английский, самый точный",
+        "Parakeet Ultra — Russian and English, the most accurate",
+    ),
+    "model.parakeet_ultra.badge": ("Русский · Английский", "Russian · English"),
+    "model.parakeet_ultra.b1": (
+        "Русский: WER 0.8% в тишине и 3.4% при шуме 20 дБ — точнее GigaAM (2.3% и 3.9%)",
+        "Russian: 0.8% WER in silence and 3.4% in 20 dB noise — better than GigaAM (2.3% / 3.9%)",
+    ),
+    "model.parakeet_ultra.b2": (
+        "Английский — на уровне Whisper turbo; ставит пунктуацию и заглавные буквы",
+        "English — on par with Whisper turbo; adds punctuation and capitalization",
+    ),
+    "model.parakeet_ultra.b3": (
+        "636 МБ, работает на процессоре; 25 языков; ~1.3 с на фразу",
+        "636 MB, runs on the CPU; 25 languages; ~1.3 s per phrase",
     ),
     "model.whisper_ru.title": (
         "Whisper-Podlodka-Turbo — русский для тихой комнаты",
@@ -211,12 +234,12 @@ _STRINGS: dict[str, tuple[str, str]] = {
     ),
     "model.whisper_ru.badge": ("Русский", "Russian"),
     "model.whisper_ru.b1": (
-        "Русский: WER 10.8% — лучший результат на чистой речи",
-        "Russian: 10.8% WER — the best result on clean speech",
+        "Русский: дообучен на русском датасете Podlodka, с пунктуацией",
+        "Russian: fine-tuned on the Russian Podlodka dataset, with punctuation",
     ),
     "model.whisper_ru.b2": (
-        "На шуме слабее GigaAM (17.6% против 11.3%) — берите для тишины",
-        "Weaker than GigaAM in noise (17.6% vs 11.3%) — use it in a quiet room",
+        "На шуме уступает Parakeet Ultra и GigaAM — берите для тихой комнаты",
+        "Weaker in noise than Parakeet Ultra and GigaAM — use it in a quiet room",
     ),
     "model.whisper_ru.b3": (
         "1.5 ГБ и видеокарта NVIDIA; английский — как turbo, с пунктуацией",

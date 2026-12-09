@@ -40,7 +40,15 @@ MODE_KEYS = {
 }
 
 # Порядок движков в меню выбора.
-ENGINE_ORDER = ["gigaam", "whisper_ru", "whisper_turbo", "whisper_small", "whisper_base", "gigaam_ml"]
+ENGINE_ORDER = [
+    "gigaam",
+    "parakeet_ultra",
+    "whisper_ru",
+    "whisper_turbo",
+    "whisper_small",
+    "whisper_base",
+    "gigaam_ml",
+]
 
 COMPACT_SIZE = (216, 252)
 # Подобрано по фактическим подписям: «Авто · Multilingual» и «Авто · Podlodka»

@@ -78,6 +78,21 @@ MODELS: dict[str, ModelSpec] = {
         files=("config.json", "multilingual_vocab.txt", "multilingual_ctc.int8.onnx"),
         marker="multilingual_ctc.int8.onnx",
     ),
+    "parakeet_ultra": ModelSpec(
+        key="parakeet_ultra",
+        size_mb=636,
+        kind="hf",
+        repo="Olicorne/parakeet-tdt-0.6b-v3-ultra-onnx",
+        target="parakeet-ultra",
+        # В репозитории файлы модели лежат в подпапке int8, на диск кладём по имени.
+        files=(
+            "config.json",
+            "vocab.txt",
+            "int8/encoder-model.int8.onnx",
+            "int8/decoder_joint-model.int8.onnx",
+        ),
+        marker="encoder-model.int8.onnx",
+    ),
     "whisper_ru": ModelSpec(
         key="whisper_ru",
         size_mb=1543,
@@ -173,11 +188,21 @@ def _files_dir(spec: ModelSpec) -> Path:
     return MODELS_DIR / spec.target
 
 
+def _local_name(remote: str) -> str:
+    """Путь в репозитории может быть с подпапкой — на диск кладём по имени файла."""
+    return remote.rsplit("/", 1)[-1]
+
+
 def installed(key: str) -> bool:
     spec = MODELS[key]
     if spec.kind == "cuda":
         return (VENDOR / "nvidia" / "cublas" / "bin" / spec.marker).is_file()
-    return (_files_dir(spec) / spec.marker).is_file()
+    base = _files_dir(spec)
+    if not (base / spec.marker).is_file():
+        return False
+    # Маркер проверяем первым, но и остальные файлы: иначе недокачанный движок
+    # считался бы установленным и «Применить» не стал бы его чинить.
+    return all((base / _local_name(name)).is_file() for name in spec.files)
 
 
 def installed_keys() -> set[str]:
@@ -186,7 +211,15 @@ def installed_keys() -> set[str]:
 
 # Движки, которые вообще бывают в работе (cuda сама по себе движком не является).
 # Whisper large-v3 снят с поддержки: его место занял turbo с тем же качеством.
-ENGINE_KEYS = ("gigaam", "gigaam_ml", "whisper_ru", "whisper_turbo", "whisper_small", "whisper_base")
+ENGINE_KEYS = (
+    "gigaam",
+    "parakeet_ultra",
+    "gigaam_ml",
+    "whisper_ru",
+    "whisper_turbo",
+    "whisper_small",
+    "whisper_base",
+)
 
 
 def enabled_keys() -> set[str]:
@@ -262,13 +295,15 @@ def _install_hf(spec: ModelSpec, progress, cancel=None) -> None:
     known = {f["name"]: f["size"] for f in _hf_sizes(spec.repo) if f["name"] in spec.files}
     total = sum(known.values()) or 1
     done_before = sum(
-        (target / name).stat().st_size for name in spec.files if (target / name).is_file()
+        (target / _local_name(name)).stat().st_size
+        for name in spec.files
+        if (target / _local_name(name)).is_file()
     )
     done_before = min(done_before, total)
     for name in spec.files:
         if cancel is not None and cancel.is_set():
             raise Cancelled("скачивание отменено")
-        dest = target / name
+        dest = target / _local_name(name)
         if dest.is_file():
             continue
         progress(spec.key, done_before, total)
@@ -380,6 +415,7 @@ def describe() -> list[ModelSpec]:
     # Порядок карточек в настройках.
     order = [
         "gigaam",
+        "parakeet_ultra",
         "whisper_ru",
         "whisper_turbo",
         "whisper_small",

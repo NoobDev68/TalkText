@@ -82,7 +82,14 @@ class Recognizer(QObject):
                     if lang:
                         self.language.emit(lang)
                     cache: dict[tuple[str, str | None], str] = {}
-                    plan = [(engine, None if engine in ("gigaam", "gigaam_ml") else lang or None)]
+                    plan = [
+                        (
+                            engine,
+                            None
+                            if engine in ("gigaam", "gigaam_ml", "parakeet_ultra")
+                            else lang or None,
+                        )
+                    ]
                 elif mode != MODE_AUTO:
                     # Язык задан кнопкой — определять его по фразе незачем: экономим проход.
                     cache = {}
@@ -189,8 +196,11 @@ class Recognizer(QObject):
     @staticmethod
     def _for_language(lang: str, available: set[str]) -> list[tuple[str, str | None]]:
         if lang == "ru":
-            # GigaAM v3 — самый устойчивый к шуму и всегда ставит пунктуацию.
-            # Podlodka turbo точнее на чистой речи и быстрее на видеокарте.
+            # Parakeet Ultra точнее GigaAM и в тишине (0.8% против 2.3% на Golos),
+            # и в шуме 20 дБ (3.4% против 3.9%), но считается на процессоре вдвое
+            # дольше (~1.3 с против ~0.5 с) — поэтому он первый, а GigaAM второй.
+            if "parakeet_ultra" in available:
+                return [("parakeet_ultra", None)]
             if "gigaam" in available:
                 return [("gigaam", "ru")]
             if "whisper_ru" in available:
@@ -205,9 +215,12 @@ class Recognizer(QObject):
             if "whisper_base" in available:
                 return [("whisper_base", "ru")]
             return []
-        # Английский: turbo — то же качество, что у large, но вдвое быстрее.
+        # Английский: turbo на видеокарте — лучшее качество за 0.3 с, у Parakeet Ultra
+        # качество такое же, но он всегда считает на процессоре.
         if "whisper_turbo" in available:
             return [("whisper_turbo", "en")]
+        if "parakeet_ultra" in available:
+            return [("parakeet_ultra", "en")]
         if "whisper_ru" in available:
             return [("whisper_ru", "en")]
 

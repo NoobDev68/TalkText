@@ -109,40 +109,46 @@ def detect() -> Hardware:
 def recommended_keys(hw: Hardware | None = None) -> set[str]:
     """Какие движки имеет смысл поставить на этой машине.
 
-    GigaAM v3 — всегда: это лучший русский на процессоре, не боится шума.
-    На видеокарте NVIDIA от 4 ГБ — Whisper large-v3-turbo для английского.
-    Whisper-Podlodka-Turbo не рекомендуем автоматически: он точнее на чистой
-    речи, но на шуме уступает GigaAM — пусть остаётся осознанным выбором.
-    Без видеокарты — small, если хватает памяти, иначе base.
+    Parakeet Ultra — лучший русский: на нашем тесте Golos WER 0.8% против 2.3%
+    у GigaAM, при шуме 20 дБ — 3.4% против 3.9%. Английский у него на уровне
+    Whisper turbo, поэтому он и есть движок по умолчанию. На видеокарте от 4 ГБ
+    добавляем Whisper large-v3-turbo: английский у него такой же, но 0.3 с на
+    фразу вместо ~1.3 с на процессоре. Whisper-Podlodka-Turbo не рекомендуем
+    автоматически: он для тихой комнаты и требует видеокарту — пусть остаётся
+    осознанным выбором. Если диск мал, вместо Parakeet предлагаем лёгкие движки.
     """
     from . import models
 
     hw = hw or detect()
-    keys = {"gigaam"}
-    if hw.has_gpu and hw.vram_gb >= 4:
-        keys.add("whisper_turbo")
-    elif hw.ram_gb >= 8:
-        keys.add("whisper_small")
-    else:
-        keys.add("whisper_base")
-
-    # Не предлагаем то, что не поместится на диск: считаем суммарно, с запасом 1 ГБ.
-    # GPU-движкам нужны ещё библиотеки CUDA — их вес тоже учитываем.
+    has_gpu = hw.has_gpu and hw.vram_gb >= 4
     budget = max(hw.free_gb - 1.0, 0.0)
     cuda_gb = models.MODELS["cuda"].size_mb / 1024
     cuda_ready = "cuda" in models.installed_keys()
-    picked: set[str] = set()
-    for key in ("gigaam", "whisper_turbo", "whisper_ru", "whisper_small", "whisper_base"):
-        if key not in keys:
-            continue
+
+    def fits(key: str) -> bool:
+        """Помещается ли движок в остаток бюджета; учитываем вес CUDA."""
+        nonlocal budget, cuda_ready
         spec = models.MODELS[key]
         cost = spec.size_mb / 1024
         needs_cuda = "cuda" in spec.requires and not cuda_ready
         if needs_cuda:
             cost += cuda_gb
-        if cost <= budget:
+        if cost > budget:
+            return False
+        budget -= cost
+        if needs_cuda:
+            cuda_ready = True
+        return True
+
+    picked: set[str] = set()
+    for key in ["parakeet_ultra"] + (["whisper_turbo"] if has_gpu else []):
+        if fits(key):
             picked.add(key)
-            budget -= cost
-            if needs_cuda:
-                cuda_ready = True
+
+    if "parakeet_ultra" not in picked:
+        # Места на Parakeet не хватило — предлагаем лёгкий русский движок.
+        for key in ("gigaam", "whisper_base"):
+            if fits(key):
+                picked.add(key)
+                break
     return picked

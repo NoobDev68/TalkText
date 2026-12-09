@@ -167,6 +167,7 @@ class GigaamEngine:
 
 class GigaamMultilingualEngine:
     """GigaAM Multilingual CTC (ru/en) — быстрый многоязычный вариант без пунктуации."""
+
     name = "GigaAM Multilingual"
     short = "gigaam_ml"
 
@@ -181,6 +182,34 @@ class GigaamMultilingualEngine:
 
         self._model = onnx_asr.load_model(
             "istupakov/gigaam-multilingual-ctc-onnx",
+            path=str(model_dir),
+            quantization="int8",
+            providers=["CPUExecutionProvider"],
+        )
+        self.device = "CPU"
+        self._model.recognize(np.zeros(16000, dtype=np.float32))
+
+    def transcribe(self, audio, language: str | None = None) -> str:
+        return _clean(self._model.recognize(audio))
+
+
+class ParakeetUltraEngine:
+    """Parakeet Ultra (NeMo TDT 0.6B, int8 ONNX) — 25 языков, включая русский и английский."""
+
+    name = "Parakeet Ultra"
+    short = "parakeet_ultra"
+    folder = "parakeet-ultra"
+
+    def __init__(self) -> None:
+        model_dir = ROOT / "models" / self.folder
+        if not (model_dir / "encoder-model.int8.onnx").is_file():
+            raise EngineError(
+                "не найдена модель models/parakeet-ultra — скачайте движок в настройках"
+            )
+        import onnx_asr
+
+        self._model = onnx_asr.load_model(
+            "nemo-conformer-tdt",
             path=str(model_dir),
             quantization="int8",
             providers=["CPUExecutionProvider"],
@@ -239,6 +268,7 @@ class Engines:
             "whisper_base": WhisperBaseEngine,
             "gigaam": GigaamEngine,
             "gigaam_ml": GigaamMultilingualEngine,
+            "parakeet_ultra": ParakeetUltraEngine,
         }[short]
         try:
             engine = cls()

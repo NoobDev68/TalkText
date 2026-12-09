@@ -43,6 +43,8 @@ MODE_KEYS = {
 ENGINE_ORDER = [
     "gigaam",
     "parakeet_ultra",
+    "parakeet_v3",
+    "canary_1b_v2",
     "whisper_ru",
     "whisper_turbo",
     "whisper_small",

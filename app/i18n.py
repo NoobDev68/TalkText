@@ -68,8 +68,18 @@ _STRINGS: dict[str, tuple[str, str]] = {
         "Russian on the CPU: the fastest (~0.5 s), noise-resistant; Parakeet Ultra is more accurate",
     ),
     "engine.parakeet_ultra.tip": (
-        "Русский и английский на процессоре: точнее GigaAM, ~1.3 с на фразу",
-        "Russian and English on the CPU: more accurate than GigaAM, ~1.3 s per phrase",
+        "Русский и английский на процессоре: как v3 по точности, но вдвое медленнее; "
+        "сильнее на остальных 23 языках",
+        "Russian and English on the CPU: as accurate as v3 but twice as slow; "
+        "stronger on the other 23 languages",
+    ),
+    "engine.parakeet_v3.tip": (
+        "Русский и английский на процессоре: точнее GigaAM, ~0.6 с на фразу",
+        "Russian and English on the CPU: more accurate than GigaAM, ~0.6 s per phrase",
+    ),
+    "engine.canary_1b_v2.tip": (
+        "Canary 1B v2: 25 языков и перевод, но тяжелее (1 ГБ) и медленнее (~2 с)",
+        "Canary 1B v2: 25 languages and translation, but heavier (1 GB) and slower (~2 s)",
     ),
     "engine.whisper_ru.tip": (
         "Русский: лучший WER в тишине, но на шуме слабее GigaAM; нужна видеокарта",
@@ -95,6 +105,10 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "engine.gigaam.short": ("GigaAM", "GigaAM"),
     "engine.parakeet_ultra": ("Parakeet Ultra", "Parakeet Ultra"),
     "engine.parakeet_ultra.short": ("Parakeet", "Parakeet"),
+    "engine.parakeet_v3": ("Parakeet TDT v3", "Parakeet TDT v3"),
+    "engine.parakeet_v3.short": ("Parakeet v3", "Parakeet v3"),
+    "engine.canary_1b_v2": ("Canary 1B v2", "Canary 1B v2"),
+    "engine.canary_1b_v2.short": ("Canary", "Canary"),
     "engine.whisper_ru.short": ("Podlodka", "Podlodka"),
     "engine.whisper_turbo.short": ("turbo", "turbo"),
     "engine.whisper_small.short": ("small", "small"),
@@ -208,25 +222,59 @@ _STRINGS: dict[str, tuple[str, str]] = {
         "Always adds punctuation and capitalization; ~0.5 s per phrase",
     ),
     "model.gigaam.b3": (
-        "216 МБ, работает на процессоре; точнее — Parakeet Ultra",
-        "216 MB, runs on the CPU; Parakeet Ultra is more accurate",
+        "216 МБ, работает на процессоре; точнее — Parakeet",
+        "216 MB, runs on the CPU; Parakeet is more accurate",
     ),
     "model.parakeet_ultra.title": (
-        "Parakeet Ultra — русский и английский, самый точный",
-        "Parakeet Ultra — Russian and English, the most accurate",
+        "Parakeet Ultra — 25 языков, версия moondream",
+        "Parakeet Ultra — 25 languages, the moondream fine-tune",
     ),
     "model.parakeet_ultra.badge": ("Русский · Английский", "Russian · English"),
     "model.parakeet_ultra.b1": (
-        "Русский: WER 0.8% в тишине и 3.4% при шуме 20 дБ — точнее GigaAM (2.3% и 3.9%)",
-        "Russian: 0.8% WER in silence and 3.4% in 20 dB noise — better than GigaAM (2.3% / 3.9%)",
+        "Русский: WER 0.8% в тишине и 3.4% при шуме 20 дБ — как у Parakeet v3, но вдвое медленнее",
+        "Russian: 0.8% WER in silence and 3.4% in 20 dB noise — like Parakeet v3 but twice as slow",
     ),
     "model.parakeet_ultra.b2": (
         "Английский — на уровне Whisper turbo; ставит пунктуацию и заглавные буквы",
         "English — on par with Whisper turbo; adds punctuation and capitalization",
     ),
     "model.parakeet_ultra.b3": (
-        "636 МБ, работает на процессоре; 25 языков; ~1.3 с на фразу",
-        "636 MB, runs on the CPU; 25 languages; ~1.3 s per phrase",
+        "636 МБ, работает на процессоре; ~1.1 с на фразу",
+        "636 MB, runs on the CPU; ~1.1 s per phrase",
+    ),
+    "model.parakeet_v3.title": (
+        "Parakeet TDT 0.6B v3 — русский и английский, по умолчанию",
+        "Parakeet TDT 0.6B v3 — Russian and English, default",
+    ),
+    "model.parakeet_v3.badge": ("Русский · Английский", "Russian · English"),
+    "model.parakeet_v3.b1": (
+        "Русский: WER 0.8% в тишине и 2.9% при шуме 20 дБ — точнее GigaAM (2.3% и 3.9%)",
+        "Russian: 0.8% WER in silence and 2.9% in 20 dB noise — better than GigaAM (2.3% / 3.9%)",
+    ),
+    "model.parakeet_v3.b2": (
+        "Английский — на уровне Whisper turbo; пунктуация, заглавные буквы, 25 языков",
+        "English — on par with Whisper turbo; punctuation, capitalization, 25 languages",
+    ),
+    "model.parakeet_v3.b3": (
+        "640 МБ, работает на процессоре; ~0.6 с на фразу — вдвое быстрее Ultra",
+        "640 MB, runs on the CPU; ~0.6 s per phrase — twice as fast as Ultra",
+    ),
+    "model.canary_1b_v2.title": (
+        "Canary 1B v2 — 25 языков",
+        "Canary 1B v2 — 25 languages",
+    ),
+    "model.canary_1b_v2.badge": ("25 языков", "25 languages"),
+    "model.canary_1b_v2.b1": (
+        "NVIDIA Canary: 25 европейских языков, умеет переводить речь на английский",
+        "NVIDIA Canary: 25 European languages, can translate speech into English",
+    ),
+    "model.canary_1b_v2.b2": (
+        "Тяжелее Parakeet: 1 ГБ на диске и ~1.3 с на фразу на процессоре",
+        "Heavier than Parakeet: 1 GB on disk and ~1.3 s per phrase on the CPU",
+    ),
+    "model.canary_1b_v2.b3": (
+        "Для русского и английского есть движки точнее и быстрее",
+        "For Russian and English there are engines that are more accurate and faster",
     ),
     "model.whisper_ru.title": (
         "Whisper-Podlodka-Turbo — русский для тихой комнаты",
@@ -238,8 +286,8 @@ _STRINGS: dict[str, tuple[str, str]] = {
         "Russian: fine-tuned on the Russian Podlodka dataset, with punctuation",
     ),
     "model.whisper_ru.b2": (
-        "На шуме уступает Parakeet Ultra и GigaAM — берите для тихой комнаты",
-        "Weaker in noise than Parakeet Ultra and GigaAM — use it in a quiet room",
+        "На шуме уступает Parakeet и GigaAM — берите для тихой комнаты",
+        "Weaker in noise than Parakeet and GigaAM — use it in a quiet room",
     ),
     "model.whisper_ru.b3": (
         "1.5 ГБ и видеокарта NVIDIA; английский — как turbo, с пунктуацией",

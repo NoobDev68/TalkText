@@ -109,13 +109,13 @@ def detect() -> Hardware:
 def recommended_keys(hw: Hardware | None = None) -> set[str]:
     """Какие движки имеет смысл поставить на этой машине.
 
-    Parakeet Ultra — лучший русский: на нашем тесте Golos WER 0.8% против 2.3%
-    у GigaAM, при шуме 20 дБ — 3.4% против 3.9%. Английский у него на уровне
-    Whisper turbo, поэтому он и есть движок по умолчанию. На видеокарте от 4 ГБ
-    добавляем Whisper large-v3-turbo: английский у него такой же, но 0.3 с на
-    фразу вместо ~1.3 с на процессоре. Whisper-Podlodka-Turbo не рекомендуем
-    автоматически: он для тихой комнаты и требует видеокарту — пусть остаётся
-    осознанным выбором. Если диск мал, вместо Parakeet предлагаем лёгкие движки.
+    Parakeet TDT 0.6B v3 и Parakeet Ultra на нашем тесте Golos дают одинаковый
+    WER на русском (0.8% в тишине, 2.9-3.4% при шуме 20 дБ), но v3 вдвое
+    быстрее — 0.6 с против 1.1 с на фразу, поэтому рекомендуем именно его.
+    Английский у обоих на уровне Whisper turbo; на видеокарте от 4 ГБ turbo
+    быстрее (0.3 с), поэтому добавляем и его. Whisper-Podlodka-Turbo не
+    рекомендуем автоматически: он для тихой комнаты и требует видеокарту.
+    Если диск мал, вместо Parakeet предлагаем лёгкие движки.
     """
     from . import models
 
@@ -141,11 +141,11 @@ def recommended_keys(hw: Hardware | None = None) -> set[str]:
         return True
 
     picked: set[str] = set()
-    for key in ["parakeet_ultra"] + (["whisper_turbo"] if has_gpu else []):
+    for key in ["parakeet_v3"] + (["whisper_turbo"] if has_gpu else []):
         if fits(key):
             picked.add(key)
 
-    if "parakeet_ultra" not in picked:
+    if "parakeet_v3" not in picked:
         # Места на Parakeet не хватило — предлагаем лёгкий русский движок.
         for key in ("gigaam", "whisper_base"):
             if fits(key):

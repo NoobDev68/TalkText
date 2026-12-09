@@ -221,6 +221,43 @@ class ParakeetUltraEngine:
         return _clean(self._model.recognize(audio))
 
 
+class ParakeetV3Engine(ParakeetUltraEngine):
+    """Parakeet TDT 0.6B v3 от NVIDIA — оригинал, из которого сделан Ultra."""
+
+    name = "Parakeet TDT v3"
+    short = "parakeet_v3"
+    folder = "parakeet-v3"
+
+
+class CanaryEngine:
+    """Canary 1B v2 (NeMo AED, int8 ONNX): 25 европейских языков, умеет переводить."""
+
+    name = "Canary 1B v2"
+    short = "canary_1b_v2"
+    folder = "canary-1b-v2"
+
+    def __init__(self) -> None:
+        model_dir = ROOT / "models" / self.folder
+        if not (model_dir / "encoder-model.int8.onnx").is_file():
+            raise EngineError(
+                "не найдена модель models/canary-1b-v2 — скачайте движок в настройках"
+            )
+        import onnx_asr
+
+        self._model = onnx_asr.load_model(
+            "nemo-conformer-aed",
+            path=str(model_dir),
+            quantization="int8",
+            providers=["CPUExecutionProvider"],
+        )
+        self.device = "CPU"
+        self._model.recognize(np.zeros(16000, dtype=np.float32), language="en")
+
+    def transcribe(self, audio, language: str | None = None) -> str:
+        # Canary обязательно получает язык в промпте; без него считает английский.
+        return _clean(self._model.recognize(audio, language=language or "en"))
+
+
 class WhisperBaseEngine:
     """Whisper base (ONNX int8, процессор) — лёгкий английский с пунктуацией."""
 
@@ -269,6 +306,8 @@ class Engines:
             "gigaam": GigaamEngine,
             "gigaam_ml": GigaamMultilingualEngine,
             "parakeet_ultra": ParakeetUltraEngine,
+            "parakeet_v3": ParakeetV3Engine,
+            "canary_1b_v2": CanaryEngine,
         }[short]
         try:
             engine = cls()

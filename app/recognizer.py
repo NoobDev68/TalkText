@@ -86,7 +86,8 @@ class Recognizer(QObject):
                         (
                             engine,
                             None
-                            if engine in ("gigaam", "gigaam_ml", "parakeet_ultra")
+                            if engine
+                            in ("gigaam", "gigaam_ml", "parakeet_ultra", "parakeet_v3")
                             else lang or None,
                         )
                     ]
@@ -179,9 +180,12 @@ class Recognizer(QObject):
 
         if lang in ("ru", "en"):
             return self._for_language(lang, available)
-        # Другой язык или неуверенность — Whisper автоопределение, иначе лёгкий Whisper / Multilingual.
+        # Другой язык или неуверенность — Whisper автоопределение, иначе Parakeet
+        # (25 языков), затем лёгкий Whisper / Multilingual.
         if "whisper_turbo" in available:
             return [("whisper_turbo", None)]
+        if "parakeet_ultra" in available:
+            return [("parakeet_ultra", None)]
         if "whisper_ru" in available:
             return [("whisper_ru", None)]
 
@@ -193,41 +197,43 @@ class Recognizer(QObject):
             return [("gigaam_ml", None)]
         return []
 
-    @staticmethod
-    def _for_language(lang: str, available: set[str]) -> list[tuple[str, str | None]]:
-        if lang == "ru":
-            # Parakeet Ultra точнее GigaAM и в тишине (0.8% против 2.3% на Golos),
-            # и в шуме 20 дБ (3.4% против 3.9%), но считается на процессоре вдвое
-            # дольше (~1.3 с против ~0.5 с) — поэтому он первый, а GigaAM второй.
-            if "parakeet_ultra" in available:
-                return [("parakeet_ultra", None)]
-            if "gigaam" in available:
-                return [("gigaam", "ru")]
-            if "whisper_ru" in available:
-                return [("whisper_ru", "ru")]
-            if "gigaam_ml" in available:
-                return [("gigaam_ml", None)]
+    # Порядок предпочтения по языку: (движок, язык для него). None — движок сам
+    # разбирается с языком (Parakeet, GigaAM, Multilingual).
+    _ORDER: dict[str, tuple[tuple[str, str | None], ...]] = {
+        "ru": (
+            ("parakeet_v3", None),
+            ("parakeet_ultra", None),
+            ("gigaam", "ru"),
+            ("whisper_ru", "ru"),
+            ("canary_1b_v2", "ru"),
+            ("gigaam_ml", None),
+            ("whisper_turbo", "ru"),
+            ("whisper_small", "ru"),
+            ("whisper_base", "ru"),
+        ),
+        "en": (
+            ("whisper_turbo", "en"),
+            ("parakeet_v3", None),
+            ("parakeet_ultra", None),
+            ("canary_1b_v2", "en"),
+            ("whisper_ru", "en"),
+            ("whisper_small", "en"),
+            ("whisper_base", "en"),
+            ("gigaam_ml", None),
+        ),
+    }
 
-            if "whisper_turbo" in available:
-                return [("whisper_turbo", "ru")]
-            if "whisper_small" in available:
-                return [("whisper_small", "ru")]
-            if "whisper_base" in available:
-                return [("whisper_base", "ru")]
-            return []
-        # Английский: turbo на видеокарте — лучшее качество за 0.3 с, у Parakeet Ultra
-        # качество такое же, но он всегда считает на процессоре.
-        if "whisper_turbo" in available:
-            return [("whisper_turbo", "en")]
-        if "parakeet_ultra" in available:
-            return [("parakeet_ultra", "en")]
-        if "whisper_ru" in available:
-            return [("whisper_ru", "en")]
+    @classmethod
+    def _for_language(cls, lang: str, available: set[str]) -> list[tuple[str, str | None]]:
+        """Первый установленный движок из списка предпочтений для языка.
 
-        if "whisper_small" in available:
-            return [("whisper_small", "en")]
-        if "whisper_base" in available:
-            return [("whisper_base", "en")]
-        if "gigaam_ml" in available:
-            return [("gigaam_ml", None)]
+        Русский: Parakeet TDT v3 и Parakeet Ultra дали одинаковый WER на нашем
+        тесте Golos (0.8% в тишине), но v3 вдвое быстрее — 0.6 с против 1.1 с
+        на фразу, поэтому он первый. GigaAM — самый быстрый (0.45 с), но
+        ошибается втрое чаще (2.3%). Английский: Whisper turbo на видеокарте
+        даёт то же качество за 0.3 с.
+        """
+        for key, language in cls._ORDER.get(lang, ()):
+            if key in available:
+                return [(key, language)]
         return []

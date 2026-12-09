@@ -93,6 +93,34 @@ MODELS: dict[str, ModelSpec] = {
         ),
         marker="encoder-model.int8.onnx",
     ),
+    "parakeet_v3": ModelSpec(
+        key="parakeet_v3",
+        size_mb=640,
+        kind="hf",
+        repo="istupakov/parakeet-tdt-0.6b-v3-onnx",
+        target="parakeet-v3",
+        files=(
+            "config.json",
+            "vocab.txt",
+            "encoder-model.int8.onnx",
+            "decoder_joint-model.int8.onnx",
+        ),
+        marker="encoder-model.int8.onnx",
+    ),
+    "canary_1b_v2": ModelSpec(
+        key="canary_1b_v2",
+        size_mb=982,
+        kind="hf",
+        repo="istupakov/canary-1b-v2-onnx",
+        target="canary-1b-v2",
+        files=(
+            "config.json",
+            "vocab.txt",
+            "encoder-model.int8.onnx",
+            "decoder-model.int8.onnx",
+        ),
+        marker="encoder-model.int8.onnx",
+    ),
     "whisper_ru": ModelSpec(
         key="whisper_ru",
         size_mb=1543,
@@ -214,6 +242,8 @@ def installed_keys() -> set[str]:
 ENGINE_KEYS = (
     "gigaam",
     "parakeet_ultra",
+    "parakeet_v3",
+    "canary_1b_v2",
     "gigaam_ml",
     "whisper_ru",
     "whisper_turbo",
@@ -416,6 +446,8 @@ def describe() -> list[ModelSpec]:
     order = [
         "gigaam",
         "parakeet_ultra",
+        "parakeet_v3",
+        "canary_1b_v2",
         "whisper_ru",
         "whisper_turbo",
         "whisper_small",

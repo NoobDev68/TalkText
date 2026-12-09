@@ -1,7 +1,7 @@
 # TalkText
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)
-![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-blue)
+![Version 1.3.0](https://img.shields.io/badge/version-1.3.0-blue)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Portable](https://img.shields.io/badge/portable-no%20install-brightgreen)
 
@@ -23,12 +23,12 @@
 - **Речь в текст локально** — без облака и оплаты. Русский и английский
   распознаются на вашем компьютере.
 - **Автоопределение языка** — каждая фраза определяется и уходит в лучший для
-  языка движок: русская — в Parakeet Ultra, английская — в Whisper turbo (если
+  языка движок: русская — в Parakeet TDT v3, английская — в Whisper turbo (если
   он скачан, иначе в другой установленный движок).
 - **Ручной выбор движка** — кнопка в окне: «Авто — по языку» или конкретный
-  движок (Parakeet Ultra, GigaAM v3, Whisper-Podlodka-Turbo, Whisper turbo,
-  small, base, Multilingual). В полном окне кнопки языка и движка раздельные,
-  в компактном — одно меню на две группы.
+  движок (Parakeet TDT v3, Parakeet Ultra, Canary 1B v2, GigaAM v3,
+  Whisper-Podlodka-Turbo, Whisper turbo, small, base, Multilingual). В полном
+  окне кнопки языка и движка раздельные, в компактном — одно меню на две группы.
 - **Два режима окна** — компактный (только кнопка и переключатель) и полный
   (с текстом, «Копировать» и «Очистить»). Полное окно тянется за края, при смене
   режима остаётся в правом нижнем углу.
@@ -72,7 +72,7 @@
 **Контрольная сумма** (SHA256):
 
 ```
-65470cd819d062317a3b1a89e6a840b4807706d6cd40972d46fca199d09e0798
+7b060c43c6ac41b07b1c4c8fae5008056792401fe6c5a6fcd9bd70751bbffef8
 ```
 
 Проверка в PowerShell:
@@ -85,16 +85,19 @@ certutil -hashfile "TalkText.Portable.zip" SHA256
 
 - Windows 10 или 11, 64-бит.
 - Около 360 МБ на диске (программа без движков).
-- Движки: Parakeet Ultra — 636 МБ (процессор), GigaAM v3 — 216 МБ, Whisper
-  base — 102 МБ (тоже процессор); Whisper large-v3-turbo и Whisper-Podlodka-Turbo
-  — по ~1.5 ГБ и видеокарта NVIDIA; Whisper small — ~460 МБ (можно без видеокарты).
+- Движки: Parakeet TDT v3 — 640 МБ, Parakeet Ultra — 636 МБ, Canary 1B v2 —
+  ~1 ГБ, GigaAM v3 — 216 МБ, Whisper base — 102 МБ (все на процессоре);
+  Whisper large-v3-turbo и Whisper-Podlodka-Turbo — по ~1.5 ГБ и видеокарта
+  NVIDIA; Whisper small — ~460 МБ (можно без видеокарты).
 - Микрофон.
 
 ## Движки
 
 | Движок | Размер | Что умеет | Пунктуация |
 |---|---|---|---|
-| Parakeet Ultra | 636 МБ | русский и английский — самый точный; 25 европейских языков | да |
+| Parakeet TDT 0.6B v3 (NVIDIA) | 640 МБ | русский и английский — самый точный и быстрый из Parakeet; 25 европейских языков | да |
+| Parakeet Ultra (moondream) | 636 МБ | то же качество на русском и английском, сильнее на остальных 23 языках | да |
+| Canary 1B v2 (NVIDIA) | ~1 ГБ | 25 европейских языков и перевод на английский; на русском и английском слабее Parakeet | да |
 | GigaAM v3 (Сбер) | 216 МБ | русский на процессоре — самый быстрый | да |
 | Whisper-Podlodka-Turbo | ~1.5 ГБ (с NVIDIA) | русский для тихой комнаты, английский тоже | да |
 | Whisper large-v3-turbo | ~1.5 ГБ (с NVIDIA) | английский — лучший по точности, вдвое быстрее Podlodka | да |
@@ -103,11 +106,12 @@ certutil -hashfile "TalkText.Portable.zip" SHA256
 | GigaAM Multilingual | 214 МБ | казахский, киргизский, узбекский | нет |
 
 Скачиваются из окна настроек, там же удаляются. В окне движки подписаны коротко:
-GigaAM, Parakeet, Podlodka, turbo, small, base, Multilingual — полные названия
-видны в подсказке и в настройках.
+GigaAM, Parakeet, Parakeet v3, Canary, Podlodka, turbo, small, base,
+Multilingual — полные названия видны в подсказке и в настройках.
 
-Parakeet Ultra — дообученная версия NVIDIA Parakeet TDT 0.6B v3 от moondream
-(CC-BY-4.0), ONNX-экспорт Olicorne; работает на процессоре через onnxruntime.
+Parakeet — NVIDIA Parakeet TDT 0.6B v3 (CC-BY-4.0) в ONNX-экспорте istupakov;
+Ultra — его дообученная версия от moondream (ONNX-экспорт Olicorne); Canary 1B v2
+тоже от NVIDIA, экспорт istupakov. Все три работают на процессоре через onnx-asr.
 
 ## Проверка качества
 
@@ -115,19 +119,22 @@ Parakeet Ultra — дообученная версия NVIDIA Parakeet TDT 0.6B 
 20 дБ, и 20 фраз LibriSpeech test-clean (английский). WER и CER считаются после
 нормализации: регистр и пунктуация ошибками не считаются.
 
-| Движок | RU, тишина | RU, шум 20 дБ | EN | CER RU | Скорость |
-|---|---|---|---|---|---|
-| **Parakeet Ultra** (CPU) | **0.8%** | **3.4%** | 0.3% | **1.4%** | 1.14 с |
-| GigaAM v3 (CPU) | 2.3% | 3.9% | 5.9% | 8.9% | 0.45 с |
-| Whisper-Podlodka-Turbo (GPU) | 2.2% | 6.3% | **0.2%** | 8.4% | 0.28 с |
-| Whisper large-v3-turbo (GPU) | 2.8% | 7.5% | **0.2%** | 9.8% | 0.28 с |
+| Движок | RU, тишина | RU, шум 20 дБ | EN | Скорость |
+|---|---|---|---|---|
+| **Parakeet TDT v3** (CPU) | **0.8%** | **2.9%** | 0.3% | 0.60 с |
+| Parakeet Ultra (CPU) | **0.8%** | 3.4% | 0.3% | 1.14 с |
+| GigaAM v3 (CPU) | 2.3% | 3.9% | 5.9% | 0.45 с |
+| Whisper-Podlodka-Turbo (GPU) | 2.2% | 6.3% | **0.2%** | 0.28 с |
+| Whisper large-v3-turbo (GPU) | 2.8% | 7.5% | **0.2%** | 0.28 с |
+| Canary 1B v2 (CPU) | 2.6% | 4.3% | 0.3% | 1.27 с |
 
-Parakeet Ultra ошибается на русском втрое реже остальных и лучше держит шум;
-на английском он наравне с Whisper turbo. Плата — скорость: ~1.1 с на фразу на
-процессоре против 0.3–0.5 с у остальных. Поэтому в режиме «Авто» русский идёт в
-Parakeet Ultra, английский — в Whisper turbo (на видеокарте), а GigaAM остаётся
-самым быстрым вариантом для слабых ПК. Whisper-Podlodka-Turbo (русский файнтюн
-от Ивана Бондаренко, Apache-2.0) хорош в тишине, но на шуме проседает.
+Parakeet ошибается на русском втрое реже GigaAM и лучше держит шум; v3 и Ultra
+дают одинаковый результат, но v3 вдвое быстрее, поэтому русский по умолчанию
+идёт в него. Canary — движок для остальных языков: на русском и английском её
+обгоняют Parakeet и Whisper. Английский по умолчанию — Whisper turbo на
+видеокарте (0.3 с), без видеокарты его заменяет Parakeet. GigaAM остаётся самым
+быстрым вариантом для слабых ПК. Whisper-Podlodka-Turbo (русский файнтюн от
+Ивана Бондаренко, Apache-2.0) хорош в тишине, но на шуме проседает.
 
 Более ранние замеры ниже сделаны строгим WER — пунктуация и регистр считались
 ошибками, поэтому их числа нельзя сравнивать с таблицей выше; порядок движков

@@ -68,18 +68,33 @@ def gear_icon(color: str = "#c7cddb") -> QIcon:
     return icon
 
 
-def _glyph_pixmap(size: int, recording: bool, color: str) -> QPixmap:
-    """Белый микрофон (или квадрат «стоп») без фона — для кнопки записи."""
+def _glyph_pixmap(size: int, state: str, color: str) -> QPixmap:
+    """Микрофон (готов), квадрат «стоп» (слушаю) или микрофон с точками (распознаю)."""
     pm = QPixmap(size, size)
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(Qt.NoPen)
     p.setBrush(QColor(color))
-    if recording:
+    if state == "listening":
         side = size * 0.36
         x = (size - side) / 2
         p.drawRoundedRect(QRectF(x, x, side, side), side * 0.22, side * 0.22)
+    elif state == "recognizing":
+        # Микрофон чуть меньше и три точки под ним — «идёт распознавание».
+        w, h = size * 0.20, size * 0.32
+        x, y = (size - w) / 2, size * 0.12
+        p.drawRoundedRect(QRectF(x, y, w, h), w / 2, w / 2)
+        pen = QPen(QColor(color), max(1.0, size * 0.055))
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        p.drawArc(QRectF(size * 0.28, size * 0.24, size * 0.44, size * 0.32), 180 * 16, 180 * 16)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(color))
+        dot = max(1.2, size * 0.075)
+        for slot in (-1, 0, 1):
+            p.drawEllipse(QPointF(size / 2 + slot * size * 0.16, size * 0.78), dot, dot)
     else:
         w, h = size * 0.22, size * 0.40
         x, y = (size - w) / 2, size * 0.16
@@ -94,10 +109,10 @@ def _glyph_pixmap(size: int, recording: bool, color: str) -> QPixmap:
     return pm
 
 
-def mic_icon(recording: bool = False, color: str = "#ffffff") -> QIcon:
+def mic_icon(state: str = "idle", color: str = "#ffffff") -> QIcon:
     icon = QIcon()
     for size in (16, 20, 24, 28, 32, 48, 64):
-        icon.addPixmap(_glyph_pixmap(size, recording, color))
+        icon.addPixmap(_glyph_pixmap(size, state, color))
     return icon
 
 

@@ -16,10 +16,11 @@ INPUT_KEYBOARD = 1
 WS_EX_NOACTIVATE = 0x08000000
 WS_EX_TOOLWINDOW = 0x00000080
 
-# Сколько событий клавиатуры отправлять за один раз и пауза между порциями:
-# медленные поля (браузер, Electron) теряют символы, если слать всё разом.
-_BATCH = 32
-_PAUSE = 0.004
+# Пауза между символами при наборе. Блокнот Windows (WinUI) не успевает
+# обрабатывать синтетический ввод, если слать его чаще: теряет key-up, и
+# Windows начинает автоповтор символа — «Тест ......................».
+# 12 мс проверены на Блокноте, Notepad++ и в браузере.
+_CHAR_PAUSE = 0.012
 
 
 class _MOUSEINPUT(ctypes.Structure):
@@ -84,17 +85,9 @@ def insert_text(text: str) -> None:
     if not text:
         return
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    events: list[_INPUT] = []
     for char in text:
         if ord(char) > 0xFFFF:  # эмодзи и прочее вне BMP не шлём
             continue
-        events.append(_event(char, False))
-        events.append(_event(char, True))
-    if not events:
-        return
-    for start in range(0, len(events), _BATCH):
-        part = events[start : start + _BATCH]
-        array = (_INPUT * len(part))(*part)
-        user32.SendInput(len(part), ctypes.byref(array), ctypes.sizeof(_INPUT))
-        if start + _BATCH < len(events):
-            time.sleep(_PAUSE)
+        events = (_INPUT * 2)(_event(char, False), _event(char, True))
+        user32.SendInput(2, ctypes.byref(events), ctypes.sizeof(_INPUT))
+        time.sleep(_CHAR_PAUSE)

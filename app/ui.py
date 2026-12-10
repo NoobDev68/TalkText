@@ -28,6 +28,7 @@ from .dialogs import ModelsDialog
 from .engines import Engines
 from .hotkeys import GlobalHotkey, HotkeySpec
 from .recognizer import MODE_AUTO, MODE_EN, MODE_RU, Recognizer
+from .badge import MiniBadge
 from .style import check_qss, gear_icon, mic_icon
 from .tray import Tray
 from .win import insert_text, make_noactivate
@@ -94,15 +95,19 @@ QPushButton#mic {
     color: #ffffff; font-size: 17px; padding: 0;
 }
 QPushButton#mic:hover { background: #6c8cff; }
-QPushButton#mic[recording="true"] { background: #ff5c7a; }
-QPushButton#mic[recording="true"]:hover { background: #ff738c; }
+QPushButton#mic[state="listening"] { background: #ff5c7a; }
+QPushButton#mic[state="listening"]:hover { background: #ff738c; }
+QPushButton#mic[state="recognizing"] { background: #f5c451; }
+QPushButton#mic[state="recognizing"]:hover { background: #f7cf68; }
 QPushButton#micBig {
     border: none; border-radius: 30px; background: #5b7cfa;
     color: #ffffff; font-size: 19px; padding: 0;
 }
 QPushButton#micBig:hover { background: #6c8cff; }
-QPushButton#micBig[recording="true"] { background: #ff5c7a; }
-QPushButton#micBig[recording="true"]:hover { background: #ff738c; }
+QPushButton#micBig[state="listening"] { background: #ff5c7a; }
+QPushButton#micBig[state="listening"]:hover { background: #ff738c; }
+QPushButton#micBig[state="recognizing"] { background: #f5c451; }
+QPushButton#micBig[state="recognizing"]:hover { background: #f7cf68; }
 QPushButton#engine {
     color: #e8eaed; background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -188,6 +193,7 @@ class MainWindow(QWidget):
         self.recorder = Recorder()
         self.hotkey = GlobalHotkey(HotkeySpec.from_json(self.settings.value("hotkey")))
         self.tray = Tray(self)
+        self.badge = MiniBadge()
         self._drag_pos: QPoint | None = None
         self._models_ready = False
         self._processing = 0
@@ -291,10 +297,10 @@ class MainWindow(QWidget):
         self.mic = QPushButton()
         self.mic.setObjectName("micBig")
         self.mic.setFixedSize(60, 60)
-        self.mic.setIcon(mic_icon(False))
+        self.mic.setIcon(mic_icon())
         self.mic.setIconSize(QSize(26, 26))
         self.mic.setCursor(Qt.PointingHandCursor)
-        self.mic.setProperty("recording", False)
+        self.mic.setProperty("state", "idle")
         main_row.addWidget(self.mic)
 
         info = QVBoxLayout()
@@ -389,10 +395,10 @@ class MainWindow(QWidget):
         self.mic_compact = QPushButton()
         self.mic_compact.setObjectName("mic")
         self.mic_compact.setFixedSize(52, 52)
-        self.mic_compact.setIcon(mic_icon(False))
+        self.mic_compact.setIcon(mic_icon())
         self.mic_compact.setIconSize(QSize(22, 22))
         self.mic_compact.setCursor(Qt.PointingHandCursor)
-        self.mic_compact.setProperty("recording", False)
+        self.mic_compact.setProperty("state", "idle")
         layout.addWidget(self.mic_compact, 0, Qt.AlignHCenter)
         layout.addSpacing(2)
 
@@ -476,10 +482,12 @@ class MainWindow(QWidget):
         super().showEvent(event)
         make_noactivate(int(self.winId()))
         self.tray.set_window_visible(True)
+        self.badge.hide()
 
     def hideEvent(self, event) -> None:  # noqa: N802
         super().hideEvent(event)
         self.tray.set_window_visible(False)
+        self._update_badge()
 
     # --- окно и трей -----------------------------------------------------------
 
@@ -550,6 +558,7 @@ class MainWindow(QWidget):
         self.credits.setText(tr("credits"))
         self._update_mode_label()
         self.tray.retranslate()
+        self._update_badge()
         if not self.recorder.running and not self._processing:
             self.set_status(tr("status.ready"))
         else:
@@ -573,6 +582,7 @@ class MainWindow(QWidget):
         self._save_state()
         self.hotkey.stop()
         self.recorder.stop()
+        self.badge.hide()
         self.tray.hide()
         QApplication.quit()
 
@@ -718,11 +728,10 @@ class MainWindow(QWidget):
     def toggle_recording(self) -> None:
         if self.recorder.running:
             self.recorder.stop()
-            self._set_recording_visual(False)
-            self.tray.set_recording(False)
             if not self._processing and self._models_ready:
                 self.set_status(tr("status.ready"))
             self._on_level(0.0)
+            self._apply_voice_state()
             return
         self.recorder.start()
         if not self.recorder.running:
@@ -730,20 +739,41 @@ class MainWindow(QWidget):
         # Автоочистка: каждая новая диктовка начинается с чистого окна.
         if self.settings.value("clear_on_start", False, type=bool):
             self.text.clear()
-        self._set_recording_visual(True)
-        self.tray.set_recording(True)
         self.set_status(tr("status.listening"), "#c9d2ff")
+        self._apply_voice_state()
 
-    def _set_recording_visual(self, recording: bool) -> None:
+    def _voice_state(self) -> str:
+        """Готов / слушаю / распознаю — по записи и очереди распознавания."""
+        if self._processing > 0:
+            return "recognizing"
+        return "listening" if self.recorder.running else "idle"
+
+    def _apply_voice_state(self) -> None:
+        state = self._voice_state()
         for button, size in ((self.mic, 26), (self.mic_compact, 22)):
-            button.setIcon(mic_icon(recording))
+            # На жёлтом фоне кнопки белый глиф теряется — рисуем тёмным.
+            glyph_color = "#14161c" if state == "recognizing" else "#ffffff"
+            button.setIcon(mic_icon(state, glyph_color))
             button.setIconSize(QSize(size, size))
-            button.setProperty("recording", recording)
+            button.setProperty("state", state)
             self._repolish(button)
+        self.tray.set_state(state, recording=self.recorder.running)
+        self._update_badge(state)
+
+    def _update_badge(self, state: str | None = None) -> None:
+        """Плашка «Слушаю…»/«Распознаю…», когда окно свёрнуто в трей."""
+        state = state or self._voice_state()
+        if state == "idle" or self.isVisible():
+            self.badge.hide()
+            return
+        self.badge.set_state(state)
+        if not self.badge.isVisible():
+            self.badge.show_bottom()
 
     def _on_level(self, value: float) -> None:
         self.level.set_value(value)
         self.level_compact.set_value(value)
+        self.badge.set_level(value)
 
     def _on_speaking(self, speaking: bool) -> None:
         if not self.recorder.running:
@@ -756,6 +786,7 @@ class MainWindow(QWidget):
     def _on_segment(self, audio) -> None:
         self._processing += 1
         self.set_status(tr("status.recognizing"), "#ffd27a")
+        self._apply_voice_state()
         self.recognizer.submit(audio, self.current_mode(), self._engine_key)
 
     # --- результаты -------------------------------------------------------------
@@ -772,6 +803,7 @@ class MainWindow(QWidget):
             self.set_status(tr("status.listening"), "#c9d2ff")
         else:
             self.set_status(f"{tr('status.ready')}{lang_suffix}")
+        self._apply_voice_state()
 
         _short, _lang, text, error, _elapsed = results[0]
         if _short:

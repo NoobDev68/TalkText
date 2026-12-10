@@ -2,50 +2,50 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 from .i18n import tr
+from .style import mic_icon
 
 COLOR_IDLE = "#5b7cfa"
-COLOR_RECORDING = "#ff5c7a"
+COLOR_LISTENING = "#ff5c7a"
+COLOR_RECOGNIZING = "#f5c451"
+
+_BACKGROUND = {
+    "idle": COLOR_IDLE,
+    "listening": COLOR_LISTENING,
+    "recognizing": COLOR_RECOGNIZING,
+}
+_TOOLTIP = {
+    "idle": "tray.tooltip.ready",
+    "listening": "tray.tooltip.recording",
+    "recognizing": "tray.tooltip.recognizing",
+}
 
 
-def _pixmap(size: int, recording: bool) -> QPixmap:
+def _pixmap(size: int, state: str) -> QPixmap:
     pm = QPixmap(size, size)
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(Qt.NoPen)
-    p.setBrush(QColor(COLOR_RECORDING if recording else COLOR_IDLE))
+    p.setBrush(QColor(_BACKGROUND.get(state, COLOR_IDLE)))
     p.drawEllipse(0.5, 0.5, size - 1, size - 1)
 
-    p.setBrush(QColor("#ffffff"))
-    if recording:
-        # Квадрат «стоп» — значок явно отличается от микрофона.
-        side = size * 0.36
-        x = (size - side) / 2
-        p.drawRoundedRect(QRectF(x, x, side, side), side * 0.22, side * 0.22)
-    else:
-        # Микрофон: капсула, дужка и ножка.
-        w, h = size * 0.22, size * 0.40
-        x, y = (size - w) / 2, size * 0.16
-        p.drawRoundedRect(QRectF(x, y, w, h), w / 2, w / 2)
-        pen = QPen(QColor("#ffffff"), max(1.2, size * 0.07))
-        pen.setCapStyle(Qt.RoundCap)
-        p.setPen(pen)
-        p.setBrush(Qt.NoBrush)
-        p.drawArc(QRectF(size * 0.26, size * 0.30, size * 0.48, size * 0.40), 180 * 16, 180 * 16)
-        p.drawLine(QPointF(size / 2, size * 0.70), QPointF(size / 2, size * 0.82))
+    # На жёлтом фоне белый глиф не читается — рисуем тёмным.
+    glyph_color = "#14161c" if state == "recognizing" else "#ffffff"
+    glyph = mic_icon(state, glyph_color).pixmap(int(size * 0.62), int(size * 0.62))
+    p.drawPixmap((size - glyph.width()) // 2, (size - glyph.height()) // 2, glyph)
     p.end()
     return pm
 
 
-def make_icon(recording: bool) -> QIcon:
+def make_icon(state: str) -> QIcon:
     icon = QIcon()
     for size in (16, 20, 24, 32, 48, 64):
-        icon.addPixmap(_pixmap(size, recording))
+        icon.addPixmap(_pixmap(size, state))
     return icon
 
 
@@ -57,9 +57,10 @@ class Tray(QObject):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.available = QSystemTrayIcon.isSystemTrayAvailable()
+        self._state = "idle"
         self._recording = False
         self._window_visible = True
-        self._icon = QSystemTrayIcon(make_icon(False), self)
+        self._icon = QSystemTrayIcon(make_icon("idle"), self)
 
         menu = QMenu()
         self.show_action = QAction(tr("tray.hide"))
@@ -78,24 +79,27 @@ class Tray(QObject):
 
         if self.available:
             self._icon.show()
-        self.set_recording(False)
+        self.set_state("idle", recording=False)
 
     def _on_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
             self.toggle_window.emit()
 
-    def set_recording(self, recording: bool) -> None:
-        self._recording = recording
-        self._icon.setIcon(make_icon(recording))
-        self._icon.setToolTip(tr("tray.tooltip.recording") if recording else tr("tray.tooltip.ready"))
-        self.record_action.setText(tr("tray.stop") if recording else tr("tray.start"))
+    def set_state(self, state: str, recording: bool | None = None) -> None:
+        """Иконка и подсказка: готов / слушаю / распознаю."""
+        if recording is not None:
+            self._recording = recording
+        self._state = state
+        self._icon.setIcon(make_icon(state))
+        self._icon.setToolTip(tr(_TOOLTIP.get(state, _TOOLTIP["idle"])))
+        self.record_action.setText(tr("tray.stop") if self._recording else tr("tray.start"))
 
     def set_window_visible(self, visible: bool) -> None:
         self._window_visible = visible
         self.show_action.setText(tr("tray.hide") if visible else tr("tray.show"))
 
     def retranslate(self) -> None:
-        self.set_recording(self._recording)
+        self.set_state(self._state)
         self.set_window_visible(self._window_visible)
         self.quit_action.setText(tr("tray.quit"))
 

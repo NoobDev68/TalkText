@@ -133,6 +133,7 @@ _STRINGS: dict[str, tuple[str, str]] = {
     # трей
     "tray.tooltip.ready": ("TalkText — готов", "TalkText — ready"),
     "tray.tooltip.recording": ("TalkText — слушаю", "TalkText — listening"),
+    "tray.tooltip.recognizing": ("TalkText — распознаю", "TalkText — recognizing"),
     "tray.hide": ("Скрыть окно", "Hide window"),
     "tray.show": ("Показать окно", "Show window"),
     "tray.start": ("Начать распознавание", "Start recognition"),

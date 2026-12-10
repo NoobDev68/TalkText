@@ -48,8 +48,21 @@ _HALLUCINATIONS = re.compile(
     re.IGNORECASE,
 )
 
+# Жадный декодер (Parakeet, Canary, GigaAM) на шумном сегменте умеет «залипать»
+# и выдавать сотни одинаковых символов: «Тест,,,,,,,,,,,Это оооооооооооо».
+# Режем такие повторы, иначе в поле приходит мусор.
+_JOINED_PUNCT = re.compile(r"([,;:])\1+")
+_LONG_DOTS = re.compile(r"\.{4,}")
+_REPEATED_CHAR = re.compile(r"(.)\1{3,}", re.DOTALL)
+_REPEATED_WORD = re.compile(r"\b(\w+)(?:\s+\1\b)+", re.IGNORECASE)
+
 
 def _clean(text: str) -> str:
+    """Нормализует текст и убирает зацикливания декодера."""
+    text = _LONG_DOTS.sub("...", text)
+    text = _JOINED_PUNCT.sub(r"\1", text)
+    text = _REPEATED_CHAR.sub(r"\1", text)
+    text = _REPEATED_WORD.sub(r"\1", text)
     return " ".join(text.split())
 
 

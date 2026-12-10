@@ -6,6 +6,7 @@ import queue
 import threading
 import time
 
+import numpy as np
 from PySide6.QtCore import QObject, Signal
 
 from . import models
@@ -17,6 +18,22 @@ MODE_RU = "ru"  # принудительно русский
 MODE_EN = "en"  # принудительно английский
 
 LANGUAGE_NAMES = {"ru": "RU", "en": "EN"}
+
+
+def normalize_audio(audio: np.ndarray, target_peak: float = 0.9, max_gain: float = 40.0) -> np.ndarray:
+    """Поднимает тихую запись до нормального уровня.
+
+    Тихий микрофон (пик около -40 дБFS) модели слышат плохо: Parakeet на такой
+    записи ошибается вдвое чаще, а на совсем слабом сигнале начинает «залипать»
+    и выдавать повторы. Нормализация возвращает обычную точность.
+    """
+    peak = float(np.max(np.abs(audio))) if len(audio) else 0.0
+    if peak <= 1e-4:
+        return audio
+    gain = min(target_peak / peak, max_gain)
+    if gain <= 1.05:
+        return audio
+    return (audio * gain).astype(np.float32)
 
 
 def guess_language(text: str) -> str:
@@ -69,6 +86,7 @@ class Recognizer(QObject):
                 continue
 
             _, audio, mode, engine = task
+            audio = normalize_audio(audio)
             available = models.available_engines()
             if not available:
                 self.results.emit([("", "", None, "Не установлен ни один движок. Откройте настройки.", 0.0)])

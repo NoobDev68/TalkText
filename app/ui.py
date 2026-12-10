@@ -29,7 +29,7 @@ from .engines import Engines
 from .hotkeys import GlobalHotkey, HotkeySpec
 from .recognizer import MODE_AUTO, MODE_EN, MODE_RU, Recognizer
 from .badge import MiniBadge
-from .style import check_qss, gear_icon, mic_icon
+from .style import GlossyCard, MicButton, check_qss, gear_icon, mic_icon, rounded_pixmap
 from .tray import Tray
 from .win import insert_text, make_noactivate
 
@@ -63,92 +63,104 @@ MIN_FULL_SIZE = FULL_SIZE
 SHADOW = 24
 
 STYLES = """
-#card {
-    background: rgba(18, 20, 26, 247);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
+#card { background: transparent; border: none; }
+QLabel#title { color: #eef1f7; font-size: 10pt; font-weight: 600; }
+QLabel#status { color: #93a0b8; font-size: 9pt; }
+QLabel#statusCompact { color: #93a0b8; font-size: 8.5pt; }
+QLabel#hotkeyHint { color: #a4aec4; font-size: 9pt; }
+QPushButton#close, QPushButton#tool {
+    color: #d3d9e6;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.30);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.40);
+    border-radius: 8px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 0.20), stop:0.5 rgba(255, 255, 255, 0.07),
+        stop:1 rgba(255, 255, 255, 0.03));
 }
-QLabel#title { color: #e8eaed; font-size: 10pt; font-weight: 600; }
-QLabel#status { color: #8b93a7; font-size: 9pt; }
-QLabel#statusCompact { color: #8b93a7; font-size: 8.5pt; }
-QLabel#hotkeyHint { color: #9aa3b8; font-size: 9pt; }
-QPushButton#close {
-    color: #c7cddb; border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    font-size: 10.5pt; padding: 0; border-radius: 8px;
+QPushButton#close { font-size: 10.5pt; padding: 0; }
+QPushButton#tool { font-size: 10pt; padding: 0; }
+QPushButton#close:hover, QPushButton#tool:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.32);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 0.30), stop:1 rgba(255, 255, 255, 0.08));
 }
 QPushButton#close:hover {
-    color: #ff8fa3; background: rgba(255, 92, 122, 0.16);
-    border-color: rgba(255, 92, 122, 0.5);
+    color: #ffb3c1;
+    border-color: rgba(255, 92, 122, 0.55);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 92, 122, 0.38), stop:1 rgba(255, 92, 122, 0.14));
 }
-QPushButton#tool {
-    color: #c7cddb; border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    font-size: 10pt; padding: 0; border-radius: 8px;
-}
-QPushButton#tool:hover {
-    color: #e8eaed; background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.26);
-}
-QPushButton#mic {
-    border: none; border-radius: 26px; background: #5b7cfa;
-    color: #ffffff; font-size: 17px; padding: 0;
-}
-QPushButton#mic:hover { background: #6c8cff; }
-QPushButton#mic[state="listening"] { background: #ff5c7a; }
-QPushButton#mic[state="listening"]:hover { background: #ff738c; }
-QPushButton#mic[state="recognizing"] { background: #f5c451; }
-QPushButton#mic[state="recognizing"]:hover { background: #f7cf68; }
-QPushButton#micBig {
-    border: none; border-radius: 30px; background: #5b7cfa;
-    color: #ffffff; font-size: 19px; padding: 0;
-}
-QPushButton#micBig:hover { background: #6c8cff; }
-QPushButton#micBig[state="listening"] { background: #ff5c7a; }
-QPushButton#micBig[state="listening"]:hover { background: #ff738c; }
-QPushButton#micBig[state="recognizing"] { background: #f5c451; }
-QPushButton#micBig[state="recognizing"]:hover { background: #f7cf68; }
-QPushButton#engine {
-    color: #e8eaed; background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+QPushButton#close:pressed, QPushButton#tool:pressed { background: rgba(255, 255, 255, 0.05); }
+QPushButton#engine, QPushButton#engineCompact {
+    color: #e6eaf3;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.38);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 0.14), stop:1 rgba(255, 255, 255, 0.03));
     border-radius: 8px; padding: 4px 12px; font-size: 8.5pt;
 }
-QPushButton#engine:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(143, 180, 255, 0.55);
+QPushButton#engineCompact { border-radius: 7px; padding: 3px 8px; font-size: 8pt; }
+QPushButton#engine:hover, QPushButton#engineCompact:hover {
+    color: #ffffff;
+    border-color: rgba(143, 180, 255, 0.65);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(143, 180, 255, 0.30), stop:1 rgba(143, 180, 255, 0.10));
 }
 QPushButton#engine:focus { border-color: rgba(143, 180, 255, 0.7); }
-QPushButton#engineCompact {
-    color: #e8eaed; background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 7px; padding: 3px 8px; font-size: 8pt;
-}
-QPushButton#engineCompact:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(143, 180, 255, 0.55);
+QPushButton#engine:pressed, QPushButton#engineCompact:pressed {
+    background: rgba(143, 180, 255, 0.16);
 }
 QPushButton.small {
-    color: #c7cddb; background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    color: #d3d9e6;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.26);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.38);
     border-radius: 7px; padding: 4px 11px; font-size: 8.5pt;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 0.14), stop:1 rgba(255, 255, 255, 0.03));
 }
 QPushButton.small:hover {
-    color: #e8eaed; background: rgba(255, 255, 255, 0.10);
-    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 0.24), stop:1 rgba(255, 255, 255, 0.06));
 }
-QCheckBox { color: #9aa3b8; font-size: 8.5pt; spacing: 6px; }
+QPushButton.small:pressed { background: rgba(255, 255, 255, 0.05); }
+QCheckBox { color: #a4aec4; font-size: 8.5pt; spacing: 6px; }
 QCheckBox:disabled { color: #5c6373; }
 QTextEdit {
-    background: transparent; border: none; color: #dfe3ea;
-    font-size: 10.5pt; selection-background-color: #3d55a8;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(2, 4, 7, 0.72), stop:0.18 rgba(8, 11, 16, 0.55),
+        stop:1 rgba(12, 15, 22, 0.42));
+    border: 1px solid rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #e3e7ef;
+    font-size: 10.5pt;
+    selection-background-color: #3d55a8;
 }
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px 0; }
+QScrollBar::handle:vertical {
+    background: rgba(255, 255, 255, 0.22); border-radius: 4px; min-height: 28px;
+}
+QScrollBar::handle:vertical:hover { background: rgba(255, 255, 255, 0.34); }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 QMenu {
-    background: #1b1e26; color: #e8eaed;
-    border: 1px solid rgba(255, 255, 255, 0.10); padding: 4px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #232838, stop:1 #161a22);
+    color: #e8eaed;
+    border: 1px solid rgba(255, 255, 255, 0.12); padding: 5px;
+    border-radius: 10px;
 }
 QMenu::item { padding: 5px 16px; border-radius: 6px; }
-QMenu::item:selected { background: rgba(255, 255, 255, 0.08); }
-QMenu::separator { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 8px; }
+QMenu::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(143, 180, 255, 0.28), stop:1 rgba(143, 180, 255, 0.10));
+}
+QMenu::separator { height: 1px; background: rgba(255, 255, 255, 0.10); margin: 4px 8px; }
 """ + check_qss()
 
 
@@ -228,12 +240,12 @@ class MainWindow(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 24, 24, 24)
 
-        self.card = QFrame(self)
+        self.card = GlossyCard(self)
         self.card.setObjectName("card")
         shadow = QGraphicsDropShadowEffect(self.card)
         shadow.setBlurRadius(34)
-        shadow.setOffset(0, 4)
-        shadow.setColor(QColor(0, 0, 0, 170))
+        shadow.setOffset(0, 6)
+        shadow.setColor(QColor(0, 0, 0, 200))
         self.card.setGraphicsEffect(shadow)
         outer.addWidget(self.card)
 
@@ -252,38 +264,53 @@ class MainWindow(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.setSpacing(6)
+        header.setSpacing(8)
+        # Кнопка записи живёт в шапке слева — она поднята наверх, а не висит отдельным рядом.
+        self.mic = MicButton()
+        self.mic.setObjectName("micBig")
+        self.mic.setFixedSize(66, 66)
+        self.mic.setIcon(mic_icon())
+        self.mic.setIconSize(QSize(29, 29))
+        self.mic.setCursor(Qt.PointingHandCursor)
+        self.mic.setProperty("state", "idle")
+        header.addWidget(self.mic, 0, Qt.AlignVCenter)
+        header.addStretch(1)
+
         logo = QLabel()
         logo_pixmap = QPixmap(str(paths.resource("logo_wordmark.png")))
         if not logo_pixmap.isNull():
-            logo.setPixmap(
-                logo_pixmap.scaledToHeight(26, Qt.SmoothTransformation)
-            )
-        header.addWidget(logo)
+            scaled = logo_pixmap.scaledToHeight(56, Qt.SmoothTransformation)
+            logo.setPixmap(rounded_pixmap(scaled, 12))
+        logo.setAlignment(Qt.AlignCenter)
+        header.addWidget(logo, 0, Qt.AlignCenter)
         header.addStretch(1)
+
+        button_size = 30
+        button_gap = 6
+        header.setSpacing(button_gap)
         self.settings_btn = QPushButton()
         self.settings_btn.setObjectName("tool")
-        self.settings_btn.setFixedSize(28, 28)
+        self.settings_btn.setFixedSize(button_size, button_size)
         self.settings_btn.setIcon(gear_icon())
-        self.settings_btn.setIconSize(QSize(17, 17))
+        self.settings_btn.setIconSize(QSize(18, 18))
         self.settings_btn.setToolTip(tr("btn.settings.tip"))
         self.language_btn = QPushButton("RU" if current_language() == "en" else "EN")
         self.language_btn.setObjectName("tool")
-        self.language_btn.setFixedSize(28, 28)
+        self.language_btn.setFixedSize(button_size, button_size)
         self.language_btn.setCursor(Qt.PointingHandCursor)
         self.language_btn.setToolTip(tr("btn.language.tip"))
         self.language_btn.clicked.connect(self._toggle_language)
         self.compact_btn = QPushButton("⤡")
         self.compact_btn.setObjectName("tool")
-        self.compact_btn.setFixedSize(28, 28)
+        self.compact_btn.setFixedSize(button_size, button_size)
         self.compact_btn.setToolTip(tr("btn.compact.tip"))
         self.minimize_btn = QPushButton("—")
         self.minimize_btn.setObjectName("tool")
-        self.minimize_btn.setFixedSize(28, 28)
+        self.minimize_btn.setFixedSize(button_size, button_size)
         self.minimize_btn.setToolTip(tr("btn.minimize.tip"))
         close_btn = QPushButton("✕")
         close_btn.setObjectName("close")
-        close_btn.setFixedSize(28, 28)
+        close_btn.setFixedSize(button_size, button_size)
         close_btn.setToolTip(tr("btn.close.tip"))
         header.addWidget(self.language_btn)
         header.addWidget(self.settings_btn)
@@ -292,28 +319,14 @@ class MainWindow(QWidget):
         header.addWidget(close_btn)
         layout.addLayout(header)
 
-        main_row = QHBoxLayout()
-        main_row.setSpacing(14)
-        self.mic = QPushButton()
-        self.mic.setObjectName("micBig")
-        self.mic.setFixedSize(60, 60)
-        self.mic.setIcon(mic_icon())
-        self.mic.setIconSize(QSize(26, 26))
-        self.mic.setCursor(Qt.PointingHandCursor)
-        self.mic.setProperty("state", "idle")
-        main_row.addWidget(self.mic)
-
-        info = QVBoxLayout()
-        info.setSpacing(8)
-        info.addStretch(1)
+        status_row = QHBoxLayout()
+        status_row.setSpacing(12)
         self.status = QLabel("Готов")
         self.status.setObjectName("status")
-        info.addWidget(self.status)
+        status_row.addWidget(self.status)
         self.level = LevelBar()
-        info.addWidget(self.level)
-        info.addStretch(1)
-        main_row.addLayout(info, 1)
-        layout.addLayout(main_row)
+        status_row.addWidget(self.level, 1)
+        layout.addLayout(status_row)
 
         self.text = QTextEdit()
         self.text.setObjectName("text")
@@ -392,7 +405,7 @@ class MainWindow(QWidget):
         layout.addLayout(top)
 
         layout.addStretch(1)
-        self.mic_compact = QPushButton()
+        self.mic_compact = MicButton()
         self.mic_compact.setObjectName("mic")
         self.mic_compact.setFixedSize(52, 52)
         self.mic_compact.setIcon(mic_icon())

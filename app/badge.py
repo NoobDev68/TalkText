@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPen
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import QColor, QGuiApplication, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from .i18n import tr
@@ -93,9 +93,28 @@ class MiniBadge(QWidget):
     def paintEvent(self, event) -> None:  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(QPen(QColor(255, 255, 255, 34), 1))
-        p.setBrush(QColor(20, 22, 28, 238))
-        p.drawRoundedRect(self.rect().adjusted(1, 1, -1, -1), 16, 16)
+        rect = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        body = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+        body.setColorAt(0.0, QColor(38, 44, 62, 242))
+        body.setColorAt(1.0, QColor(12, 15, 21, 242))
+        p.setPen(Qt.NoPen)
+        p.setBrush(body)
+        p.drawRoundedRect(rect, 16, 16)
+
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 16, 16)
+        p.save()
+        p.setClipPath(clip)
+        sheen = QLinearGradient(rect.topLeft(), QPointF(rect.left(), rect.center().y()))
+        sheen.setColorAt(0.0, QColor(255, 255, 255, 40))
+        sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
+        p.setBrush(sheen)
+        p.drawRect(rect)
+        p.restore()
+
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(255, 255, 255, 52), 1))
+        p.drawRoundedRect(rect, 16, 16)
         p.end()
 
     def set_state(self, state: str) -> None:

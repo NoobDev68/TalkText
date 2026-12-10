@@ -1,7 +1,7 @@
 # TalkText
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)
-![Version 1.5.0](https://img.shields.io/badge/version-1.5.0-blue)
+![Version 1.6.0](https://img.shields.io/badge/version-1.6.0-blue)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Portable](https://img.shields.io/badge/portable-no%20install-brightgreen)
 
@@ -52,6 +52,8 @@
   движок на оба языка (Parakeet TDT v3), а с остальных галочки снимает; файлы
   уже скачанных движков при этом остаются на диске. Если свободного места мало,
   вместо него предлагаются лёгкие GigaAM и Whisper base.
+- **Оформление** — объёмная карточка с бликом, глянцевая кнопка записи, градиентные
+  кнопки и меню; логотип по центру шапки.
 - **Два языка интерфейса** — русский и английский, переключаются кнопкой
   **RU/EN** в заголовке окна, без перезапуска программы.
 
@@ -76,7 +78,7 @@
 **Контрольная сумма** (SHA256):
 
 ```
-6f3db6554d78a98f7031bb8ba4b647967d388d08141f42a4b3131ee2945ceaad
+d6fba1e028185df41284afdb435d2ad309908e60784365eb171fae6b7e2b049a
 ```
 
 Проверка в PowerShell:

@@ -6,7 +6,19 @@ import math
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import (
+    QColor,
+    QIcon,
+    QImage,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QPolygonF,
+    QRadialGradient,
+)
+from PySide6.QtWidgets import QFrame, QPushButton
 
 from . import paths
 
@@ -114,6 +126,171 @@ def mic_icon(state: str = "idle", color: str = "#ffffff") -> QIcon:
     for size in (16, 20, 24, 28, 32, 48, 64):
         icon.addPixmap(_glyph_pixmap(size, state, color))
     return icon
+
+
+def rounded_pixmap(pixmap: QPixmap, radius: float) -> QPixmap:
+    """Копия картинки со скруглёнными углами (прозрачное за пределами радиуса)."""
+    result = QPixmap(pixmap.size())
+    result.fill(Qt.transparent)
+    p = QPainter(result)
+    p.setRenderHint(QPainter.Antialiasing)
+    path = QPainterPath()
+    path.addRoundedRect(QRectF(0, 0, pixmap.width(), pixmap.height()), radius, radius)
+    p.setClipPath(path)
+    p.drawPixmap(0, 0, pixmap)
+    p.end()
+    return result
+
+
+class GlossyCard(QFrame):
+    """Карточка окна: объёмный градиент, светлая кромка и глянцевый блик сверху."""
+
+    RADIUS = 18.0
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+
+        body = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+        body.setColorAt(0.0, QColor("#2c3247"))
+        body.setColorAt(0.35, QColor("#1c2130"))
+        body.setColorAt(1.0, QColor("#0b0e14"))
+        p.setPen(Qt.NoPen)
+        p.setBrush(body)
+        p.drawRoundedRect(rect, self.RADIUS, self.RADIUS)
+
+        # Блик по верхней кромке — «стеклянный» отблеск, тающий книзу.
+        path = QPainterPath()
+        path.addRoundedRect(rect, self.RADIUS, self.RADIUS)
+        p.save()
+        p.setClipPath(path)
+        sheen = QLinearGradient(rect.topLeft(), QPointF(rect.left(), rect.top() + 96))
+        sheen.setColorAt(0.0, QColor(255, 255, 255, 42))
+        sheen.setColorAt(0.5, QColor(255, 255, 255, 12))
+        sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
+        p.setBrush(sheen)
+        p.drawRect(rect)
+        # Мягкое свечение в верхнем левом углу.
+        glow = QRadialGradient(
+            QPointF(rect.left() + rect.width() * 0.25, rect.top() + rect.height() * 0.1),
+            rect.width() * 0.6,
+        )
+        glow.setColorAt(0.0, QColor(120, 150, 255, 34))
+        glow.setColorAt(1.0, QColor(120, 150, 255, 0))
+        p.setBrush(glow)
+        p.drawRect(rect)
+        # Тёмная внутренняя кромка снизу — карточка «выпуклая».
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(0, 0, 0, 90), 2))
+        p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), self.RADIUS - 1, self.RADIUS - 1)
+        p.restore()
+
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(255, 255, 255, 46), 1))
+        p.drawRoundedRect(rect, self.RADIUS, self.RADIUS)
+        # Яркая линия по верхней кромке — «стеклянный» срез.
+        p.setPen(QPen(QColor(255, 255, 255, 96), 1.3))
+        p.drawLine(
+            QPointF(rect.left() + self.RADIUS, rect.top() + 1.2),
+            QPointF(rect.right() - self.RADIUS, rect.top() + 1.2),
+        )
+        p.end()
+
+
+class MicButton(QPushButton):
+    """Круглая кнопка записи: объёмный градиент, блик и светлая кромка."""
+
+    _COLORS = {
+        "idle": ("#9bb0ff", "#5468d8", "#2f3d93"),
+        "listening": ("#ffb0c0", "#e8475f", "#9e2038"),
+        "recognizing": ("#ffe49b", "#e9b437", "#a9780f"),
+    }
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.setAttribute(Qt.WA_Hover, True)
+
+    def enterEvent(self, event) -> None:  # noqa: N802
+        super().enterEvent(event)
+        self.update()
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        super().leaveEvent(event)
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        state = str(self.property("state") or "idle")
+        top, mid, bottom = self._COLORS.get(state, self._COLORS["idle"])
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(2.5, 2.5, -2.5, -2.5)
+
+        # Тёмное гало вокруг шара — кнопка «висит» над карточкой.
+        halo = QRadialGradient(rect.center(), rect.width() * 0.58)
+        halo.setColorAt(0.72, QColor(0, 0, 0, 110))
+        halo.setColorAt(1.0, QColor(0, 0, 0, 0))
+        p.setPen(Qt.NoPen)
+        p.setBrush(halo)
+        p.drawEllipse(rect.center(), rect.width() * 0.58, rect.width() * 0.58)
+
+        body = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+        body.setColorAt(0.0, QColor(top))
+        body.setColorAt(0.55, QColor(mid))
+        body.setColorAt(1.0, QColor(bottom))
+        p.setPen(Qt.NoPen)
+        p.setBrush(body)
+        p.drawEllipse(rect)
+
+        clip = QPainterPath()
+        clip.addEllipse(rect)
+        p.save()
+        p.setClipPath(clip)
+        gloss = QLinearGradient(
+            QPointF(rect.center().x(), rect.top()),
+            QPointF(rect.center().x(), rect.center().y()),
+        )
+        gloss.setColorAt(0.0, QColor(255, 255, 255, 130))
+        gloss.setColorAt(1.0, QColor(255, 255, 255, 8))
+        p.setBrush(gloss)
+        p.drawEllipse(
+            QRectF(
+                rect.left() + rect.width() * 0.15,
+                rect.top() + rect.height() * 0.09,
+                rect.width() * 0.70,
+                rect.height() * 0.40,
+            )
+        )
+        if self.underMouse():
+            p.setBrush(QColor(255, 255, 255, 26))
+            p.drawEllipse(rect)
+        p.restore()
+
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(255, 255, 255, 80), 1.2))
+        p.drawEllipse(rect)
+        # Светлая кромка снизу — отражение, добавляет объём.
+        p.setPen(QPen(QColor(255, 255, 255, 46), 1.4))
+        p.drawArc(
+            QRectF(rect.left() + rect.width() * 0.18, rect.top() + rect.height() * 0.55,
+                   rect.width() * 0.64, rect.height() * 0.40),
+            200 * 16,
+            140 * 16,
+        )
+
+        icon = self.icon()
+        if not icon.isNull():
+            size = self.iconSize()
+            icon.paint(
+                p,
+                QRectF(
+                    rect.center().x() - size.width() / 2,
+                    rect.center().y() - size.height() / 2,
+                    size.width(),
+                    size.height(),
+                ).toRect(),
+            )
+        p.end()
 
 
 def check_qss() -> str:

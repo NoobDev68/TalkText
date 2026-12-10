@@ -1,7 +1,7 @@
 # TalkText
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)
-![Version 1.6.0](https://img.shields.io/badge/version-1.6.0-blue)
+![Version 1.6.1](https://img.shields.io/badge/version-1.6.1-blue)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Portable](https://img.shields.io/badge/portable-no%20install-brightgreen)
 
@@ -37,7 +37,7 @@
   скопированное раньше остаётся на месте. Галочка «Вставлять» отключает автовставку.
 - **Автоочистка** — галочка рядом с «Очистить»: история стирается перед каждой
   новой записью, в окне остаётся только текущая диктовка.
-- **Горячая клавиша** — по умолчанию `Right Ctrl + F12`, меняется в настройках.
+- **Горячая клавиша** — по умолчанию `Ctrl + Backspace`, меняется в настройках.
   Подсказка с текущей комбинацией видна в компактном окне.
 - **Трей** — окно сворачивается в трей, значок меняется по состоянию: синий —
   готов, красный — слушаю, жёлтый — распознаю. Свёрнутое окно не выскакивает при
@@ -78,7 +78,7 @@
 **Контрольная сумма** (SHA256):
 
 ```
-d6fba1e028185df41284afdb435d2ad309908e60784365eb171fae6b7e2b049a
+0c71963c6c4a5e83b0c33f55dd148441013ee5f3fd42ebc95d479b46ed0cb3fd
 ```
 
 Проверка в PowerShell:

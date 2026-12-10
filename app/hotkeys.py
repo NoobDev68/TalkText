@@ -22,6 +22,7 @@ WM_KEYUP = 0x0101
 WM_SYSKEYUP = 0x0105
 
 VK_F12 = 0x7B
+VK_BACK = 0x08
 VK_LCONTROL = 0xA2
 VK_RCONTROL = 0xA3
 VK_LSHIFT = 0xA0
@@ -117,8 +118,8 @@ def key_name(vk: int) -> str:
 class HotkeySpec:
     """Комбинация: клавиша + модификаторы (ctrl может быть левым или правым)."""
 
-    vk: int = VK_F12
-    ctrl: str = CTRL_RIGHT
+    vk: int = VK_BACK
+    ctrl: str = CTRL_ANY
     alt: bool = False
     shift: bool = False
     win: bool = False
@@ -158,8 +159,8 @@ class HotkeySpec:
         try:
             data = json.loads(raw)
             return cls(
-                vk=int(data.get("vk", VK_F12)),
-                ctrl=str(data.get("ctrl", CTRL_RIGHT)),
+                vk=int(data.get("vk", VK_BACK)),
+                ctrl=str(data.get("ctrl", CTRL_ANY)),
                 alt=bool(data.get("alt", False)),
                 shift=bool(data.get("shift", False)),
                 win=bool(data.get("win", False)),

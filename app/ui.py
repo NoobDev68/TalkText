@@ -30,7 +30,7 @@ from .hotkeys import GlobalHotkey, HotkeySpec
 from .recognizer import MODE_AUTO, MODE_EN, MODE_RU, Recognizer
 from .style import check_qss, gear_icon, mic_icon
 from .tray import Tray
-from .win import make_noactivate, paste_text
+from .win import insert_text, make_noactivate
 
 MODE_CYCLE = [MODE_AUTO, MODE_RU, MODE_EN]
 MODE_KEYS = {
@@ -783,7 +783,7 @@ class MainWindow(QWidget):
             return
         self._append_text(text)
         if self.insert_check.isChecked():
-            paste_text(text)
+            insert_text(text)
 
     def _append_text(self, text: str) -> None:
         if not text:

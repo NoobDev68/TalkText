@@ -118,7 +118,7 @@ def key_name(vk: int) -> str:
 class HotkeySpec:
     """Комбинация: клавиша + модификаторы (ctrl может быть левым или правым)."""
 
-    vk: int = VK_BACK
+    vk: int = VK_F12
     ctrl: str = CTRL_ANY
     alt: bool = False
     shift: bool = False
@@ -159,7 +159,7 @@ class HotkeySpec:
         try:
             data = json.loads(raw)
             return cls(
-                vk=int(data.get("vk", VK_BACK)),
+                vk=int(data.get("vk", VK_F12)),
                 ctrl=str(data.get("ctrl", CTRL_ANY)),
                 alt=bool(data.get("alt", False)),
                 shift=bool(data.get("shift", False)),
